@@ -7,6 +7,7 @@ from rest_framework import serializers
 from rest_framework.reverse import reverse
 
 from agenda.models import Cita, Profesional
+from core.archivos import direccion_del_archivo
 from usuarios.models import Rol
 
 from . import servicios
@@ -71,9 +72,10 @@ class ExamenSerializer(serializers.ModelSerializer):
         return campos
 
     def get_archivo_url(self, examen) -> str | None:
-        if not examen.archivo:
-            return None
-        return reverse("examen-archivo", args=[examen.pk], request=self.context.get("request"))
+        # Con S3: dirección prefirmada de 5 minutos. En disco: la acción protegida de la API.
+        return direccion_del_archivo(
+            examen.archivo, lambda: reverse("examen-archivo", args=[examen.pk], request=self.context.get("request"))
+        )
 
     def validate(self, datos):
         # Reutiliza los validadores del modelo (extensión y tamaño del adjunto).
@@ -95,9 +97,10 @@ class ExamenLecturaSerializer(serializers.ModelSerializer):
         fields = ["id", "tipo", "fecha", "resultado", "archivo_url"]
 
     def get_archivo_url(self, examen) -> str | None:
-        if not examen.archivo:
-            return None
-        return reverse("examen-archivo", args=[examen.pk], request=self.context.get("request"))
+        # Con S3: dirección prefirmada de 5 minutos. En disco: la acción protegida de la API.
+        return direccion_del_archivo(
+            examen.archivo, lambda: reverse("examen-archivo", args=[examen.pk], request=self.context.get("request"))
+        )
 
 
 class FichaVisibleField(serializers.PrimaryKeyRelatedField):

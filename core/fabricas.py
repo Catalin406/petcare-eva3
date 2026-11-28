@@ -15,6 +15,20 @@ from usuarios.models import Rol, Usuario
 
 CLAVE = "ClaveSegura#2026"
 
+# PNG válido de 1x1 píxel (Pillow valida que la imagen sea real); sirve para probar subidas de fotos.
+def _png_de_prueba():
+    """Imagen real de 1x1 píxel generada con Pillow (así siempre es válida)."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    salida = BytesIO()
+    Image.new("RGB", (1, 1), (47, 143, 131)).save(salida, "PNG")
+    return salida.getvalue()
+
+
+PNG_1X1 = _png_de_prueba()
+
 
 def rut_valido(cuerpo):
     """'12345678' -> '12345678-5' (con el dígito verificador correcto)."""
