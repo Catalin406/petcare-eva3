@@ -1,21 +1,21 @@
 /* ============================================================
-   PETCARE_ADMIN.CSS / PALETA ROSADO Y CAFÉ PASTEL EN EL DJANGO ADMIN
+   PETCARE_ADMIN.CSS / PALETA VERDE AZULADO Y NARANJA EN EL DJANGO ADMIN
    Misma paleta que static/css/tema.css del sitio. Django 5.x pinta el
    Admin con variables CSS, así que basta con redefinirlas. También
    define las insignias de color (.pc-insignia) de las listas.
    ============================================================ */
 :root {
-    --pc-principal: #f4a7b9;
-    --pc-principal-suave: #fbd3dd;
-    --pc-principal-oscuro: #c9627d;
-    --pc-secundario: #dcc6ad;
-    --pc-secundario-suave: #f1e6d9;
-    --pc-acento: #b08968;
-    --pc-acento-oscuro: #7f5c42;
-    --pc-fondo: #fff4f7;
-    --pc-texto: #4a3b36;
-    --pc-texto-suave: #7a6660;
-    --pc-borde: #f0d9df;
+    --pc-principal: #2f8f83;
+    --pc-principal-suave: #dcefef;
+    --pc-principal-oscuro: #236f66;
+    --pc-secundario: #bddde2;
+    --pc-secundario-suave: #dceff2;
+    --pc-acento: #b85f12;
+    --pc-acento-oscuro: #8f4709;
+    --pc-fondo: #fff8ee;
+    --pc-texto: #4a3728;
+    --pc-texto-suave: #6f5a47;
+    --pc-borde: #e6dccb;
 
     --primary: var(--pc-principal-oscuro);
     --secondary: var(--pc-acento);
@@ -68,30 +68,30 @@
 /* Modo oscuro: mismos tonos, más profundos (respeta la preferencia del sistema o el selector del Admin) */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --body-fg: #f1e6d9; --body-bg: #2a201d; --body-quiet-color: #cdb9a4; --body-loud-color: #ffffff;
-        --header-bg: #7f5c42; --breadcrumbs-bg: #3a2d28; --breadcrumbs-fg: #f1e6d9; --breadcrumbs-link-fg: #fbd3dd;
-        --link-fg: #f4a7b9; --link-hover-color: #fbd3dd; --link-selected-fg: #fbd3dd;
-        --hairline-color: #4d3c35; --border-color: #4d3c35; --darkened-bg: #35282a; --selected-bg: #4d3039; --selected-row: #4d3039;
-        --button-bg: #c9627d; --default-button-bg: #b08968;
+        --body-fg: #dceff2; --body-bg: #2a201d; --body-quiet-color: #cdb9a4; --body-loud-color: #ffffff;
+        --header-bg: #236f66; --breadcrumbs-bg: #3a2d28; --breadcrumbs-fg: #dceff2; --breadcrumbs-link-fg: #cdeeea;
+        --link-fg: #8fd0c8; --link-hover-color: #cdeeea; --link-selected-fg: #cdeeea;
+        --hairline-color: #4d3c35; --border-color: #4d3c35; --darkened-bg: #35282a; --selected-bg: #2f4a47; --selected-row: #2f4a47;
+        --button-bg: #2f8f83; --default-button-bg: #b85f12;
     }
 }
 :root[data-theme="dark"] {
-    --body-fg: #f1e6d9; --body-bg: #2a201d; --body-quiet-color: #cdb9a4; --body-loud-color: #ffffff;
-    --header-bg: #7f5c42; --breadcrumbs-bg: #3a2d28; --breadcrumbs-fg: #f1e6d9; --breadcrumbs-link-fg: #fbd3dd;
-    --link-fg: #f4a7b9; --link-hover-color: #fbd3dd; --link-selected-fg: #fbd3dd;
-    --hairline-color: #4d3c35; --border-color: #4d3c35; --darkened-bg: #35282a; --selected-bg: #4d3039; --selected-row: #4d3039;
-    --button-bg: #c9627d; --default-button-bg: #b08968;
+    --body-fg: #dceff2; --body-bg: #2a201d; --body-quiet-color: #cdb9a4; --body-loud-color: #ffffff;
+    --header-bg: #236f66; --breadcrumbs-bg: #3a2d28; --breadcrumbs-fg: #dceff2; --breadcrumbs-link-fg: #cdeeea;
+    --link-fg: #8fd0c8; --link-hover-color: #cdeeea; --link-selected-fg: #cdeeea;
+    --hairline-color: #4d3c35; --border-color: #4d3c35; --darkened-bg: #35282a; --selected-bg: #2f4a47; --selected-row: #2f4a47;
+    --button-bg: #2f8f83; --default-button-bg: #b85f12;
 }
 
 /* Tipografía del sitio */
 html, body, input, select, textarea, button, .module caption, #header {
-    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 /* ---------- Cabecera con la marca ---------- */
 #header {
     border-bottom: 4px solid var(--pc-principal);
-    box-shadow: 0 2px 12px rgba(176, 137, 104, 0.25);
+    box-shadow: 0 2px 12px rgba(74, 55, 40, 0.2);
 }
 #site-name a.pc-marca { display: inline-flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; }
 .pc-marca-icono { width: 1.9rem; height: 1.9rem; fill: #fff; background: rgba(255, 255, 255, 0.18); border-radius: 50%; padding: 0.3rem; }
@@ -114,7 +114,7 @@ html, body, input, select, textarea, button, .module caption, #header {
 #changelist-filter h3, #changelist-filter summary { color: var(--pc-acento-oscuro); }
 input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=date], input[type=time],
 textarea, select { border-radius: 0.5rem; }
-input:focus, textarea:focus, select:focus { border-color: var(--pc-principal); outline: 2px solid rgba(244, 167, 185, 0.45); }
+input:focus, textarea:focus, select:focus { border-color: var(--pc-principal); outline: 2px solid rgba(47, 143, 131, 0.35); }
 
 /* ---------- Bienvenida de la portada ---------- */
 .pc-bienvenida {
@@ -138,8 +138,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--pc-principal); o
 .pc-atendida, .pc-completado, .pc-activo { background: #d4eed9; color: #25603a; }
 .pc-cancelada, .pc-vencido, .pc-inactivo { background: #f6d0d0; color: #8a2e2e; }
 .pc-no_asistio { background: var(--pc-secundario-suave); color: var(--pc-acento-oscuro); }
-.pc-especie { background: var(--pc-principal-suave); color: #8e3651; }
+.pc-especie { background: var(--pc-principal-suave); color: #236f66; }
 .pc-admin { background: #e6def4; color: #4f3d7a; }
 .pc-recep { background: #d6e4f5; color: #28496f; }
 .pc-vet { background: #d4eed9; color: #25603a; }
-.pc-tutor { background: var(--pc-principal-suave); color: #8e3651; }
+.pc-tutor { background: var(--pc-principal-suave); color: #236f66; }

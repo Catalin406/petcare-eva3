@@ -3,15 +3,13 @@
 {% comment %} ============================================================
    TEMPLATES/ADMIN/BASE_SITE.HTML / MARCA PETCARE EN EL DJANGO ADMIN
    Sustituye la cabecera por defecto y carga el CSS con la paleta
-   rosado/café del sitio (static/admin/css/petcare_admin.css).
+   verde azulado y naranja del sitio (static/admin/css/petcare_admin.css).
    ============================================================ {% endcomment %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"PetCare" }}{% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="{% static 'admin/css/petcare_admin.css' %}">
 {% endblock %}
 

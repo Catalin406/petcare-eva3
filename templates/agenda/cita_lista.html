@@ -58,7 +58,7 @@
                     <td><span class="badge-suave badge-cita-{{ cita.estado|lower }}">{{ cita.get_estado_display }}</span></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="5"><div class="estado-vacio"><i class="bi bi-calendar-x"></i><p class="mb-0">No hay citas con estos filtros.</p></div></td></tr>
+                <tr><td colspan="5"><div class="estado-vacio"><i class="bi bi-calendar-x"></i><p class="mb-0">{% if puede_agendar %}Aún no hay citas aquí. Pulsa «Agendar cita» para pedir una.{% else %}Aún no hay citas para mostrar.{% endif %}</p></div></td></tr>
             {% endfor %}
             </tbody>
         </table>

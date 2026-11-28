@@ -122,13 +122,25 @@ class InterfazTests(TestCase):
         r = self.client.get("/ruta/que/no/existe/")
         self.assertContains(r, "navbar-petcare", status_code=404)
 
-    def test_el_tema_define_la_paleta_de_la_referencia(self):
+    def test_el_tema_define_la_paleta_de_la_eva4(self):
         from django.contrib.staticfiles import finders
 
-        css = open(finders.find("css/tema.css"), encoding="utf-8").read()
-        for color in ("#f4a7b9", "#fbd3dd", "#c9627d", "#dcc6ad", "#f1e6d9", "#b08968", "#7f5c42", "#fff4f7", "#4a3b36", "#7a6660", "#f0d9df"):
+        css = open(finders.find("css/tema.css"), encoding="utf-8").read().lower()
+        # verde azulado, naranja, crema, café suave, celeste, éxito y peligro
+        for color in ("#2f8f83", "#f28c38", "#fff8ee", "#4a3728", "#dceff2", "#3e9e5a", "#d64545"):
             self.assertIn(color, css, color)
-        self.assertIn("Nunito", css)
+        for rosado in ("#f4a7b9", "#fbd3dd", "#c9627d", "#fff4f7"):
+            self.assertNotIn(rosado, css, f"quedó el rosado antiguo {rosado}")
+        self.assertIn("font-size: 18px", css)
+        self.assertIn("min-height: 44px", css)
+        self.assertIn("system-ui", css)
+        self.assertNotIn("nunito", css)
+
+    def test_no_se_descargan_fuentes_externas_y_esta_la_huellita(self):
+        self.entrar(self.recep)
+        html = self.client.get(reverse("inicio")).content.decode()
+        self.assertNotIn("fonts.googleapis.com", html)
+        self.assertIn("🐾", html)
 
     def test_bootstrap_y_iconos_se_cargan_en_las_paginas(self):
         self.entrar(self.recep)

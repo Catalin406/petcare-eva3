@@ -1,64 +1,67 @@
 /* ============================================================
-   STATIC/CSS/TEMA.CSS / PALETA Y ESTILO VISUAL DE PETCARE
-   Única fuente de colores del proyecto: rosado pastel (principal),
-   café claro pastel (secundario), café pastel más oscuro (acento)
-   y fondo rosado muy claro. Sobrescribe las variables de Bootstrap,
-   así que cambiar la paleta solo requiere editar este archivo.
-   Estilo: moderno, minimalista y amigable (misma familia visual que el
-   proyecto de referencia). Usado por la web, el calendario y las páginas de error.
+   STATIC/CSS/TEMA.CSS / PALETA Y ESTILO VISUAL DE PETCARE (EVA 4)
+   Diseño simple, pensado para que cualquier persona lo entienda sin ayuda:
+   verde azulado (acciones y enlaces), naranja cálido (la acción principal),
+   fondo crema, texto café oscuro suave y zonas celestes muy claras.
+   Letra de sistema de 18 px, botones grandes (44 px o más), buen contraste,
+   sin animaciones ni adornos. Sobrescribe las variables de Bootstrap, así que
+   cambiar la paleta solo requiere editar este archivo.
+   El frontend separado (carpeta frontend/) usa los mismos colores.
    ============================================================ */
 
 /* ============================================================
    VARIABLES DE LA PALETA
    ============================================================ */
 :root {
-    --color-principal: #f4a7b9;
-    --color-principal-suave: #fbd3dd;
-    --color-principal-oscuro: #c9627d;
-    --color-secundario: #dcc6ad;
-    --color-secundario-suave: #f1e6d9;
-    --color-acento: #b08968;
-    --color-acento-oscuro: #7f5c42;
-    --color-fondo: #fff4f7;
+    --color-principal: #2f8f83;           /* verde azulado: botones secundarios, enlaces */
+    --color-principal-suave: #dcefef;     /* hover y fondos suaves */
+    --color-principal-oscuro: #236f66;    /* verde azulado oscuro: hover y textos */
+    --color-secundario: #bddde2;          /* celeste medio: bordes de botones */
+    --color-secundario-suave: #dceff2;    /* celeste muy claro: tarjetas y filas alternas */
+    --color-acento: #f28c38;              /* naranja cálido: la acción principal */
+    --color-acento-oscuro: #a8540c;       /* naranja oscuro: hover y textos de énfasis */
+    --color-fondo: #fff8ee;               /* crema */
     --color-superficie: #ffffff;
-    --color-texto: #4a3b36;
-    --color-texto-suave: #7a6660;
-    --color-borde: #f0d9df;
-    --color-sombra: rgba(176, 137, 104, 0.14);
+    --color-texto: #4a3728;               /* café oscuro suave */
+    --color-texto-suave: #6f5a47;
+    --color-borde: #e6dccb;
+    --color-exito: #3e9e5a;
+    --color-peligro: #d64545;
+    --color-sombra: rgba(74, 55, 40, 0.12);
 
     /* Estados de cita y recordatorio (fondo + texto) */
     --estado-pendiente-fondo: #fdecc8;
     --estado-pendiente-texto: #7a5500;
-    --estado-pagado-fondo: #d4eed9;
+    --estado-pagado-fondo: #dbf0e1;
     --estado-pagado-texto: #25603a;
-    --estado-completado-fondo: #d6e4f5;
-    --estado-completado-texto: #28496f;
-    --estado-cancelado-fondo: #f6d0d0;
-    --estado-cancelado-texto: #8a2e2e;
+    --estado-completado-fondo: #dcefef;
+    --estado-completado-texto: #1f5f66;
+    --estado-cancelado-fondo: #f8dada;
+    --estado-cancelado-texto: #a02f2f;
 
-    /* Tipografía y forma */
-    --fuente-base: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-    --radio: 1rem;
-    --radio-sm: 0.6rem;
+    /* Tipografía de sistema (no se descarga nada) y forma */
+    --fuente-base: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --radio: 0.8rem;
+    --radio-sm: 0.5rem;
 
     /* ---------- Variables de Bootstrap 5.3 ---------- */
     --bs-primary: var(--color-principal);
-    --bs-primary-rgb: 244, 167, 185;
+    --bs-primary-rgb: 47, 143, 131;
     --bs-secondary: var(--color-secundario);
-    --bs-secondary-rgb: 220, 198, 173;
+    --bs-secondary-rgb: 189, 221, 226;
     --bs-body-bg: var(--color-fondo);
     --bs-body-color: var(--color-texto);
     --bs-body-font-family: var(--fuente-base);
     --bs-link-color: var(--color-principal-oscuro);
-    --bs-link-color-rgb: 201, 98, 125;
+    --bs-link-color-rgb: 35, 111, 102;
     --bs-link-hover-color: var(--color-acento-oscuro);
-    --bs-link-hover-color-rgb: 127, 92, 66;
+    --bs-link-hover-color-rgb: 168, 84, 12;
     --bs-border-color: var(--color-borde);
     --bs-border-radius: var(--radio-sm);
     --bs-border-radius-lg: var(--radio);
     --bs-emphasis-color: var(--color-texto);
     --bs-secondary-color: var(--color-texto-suave);
-    --bs-focus-ring-color: rgba(244, 167, 185, 0.45);
+    --bs-focus-ring-color: rgba(47, 143, 131, 0.35);
     --bs-form-invalid-color: var(--estado-cancelado-texto);
     --bs-form-invalid-border-color: var(--estado-cancelado-texto);
     --bs-form-valid-color: var(--estado-pagado-texto);
@@ -175,86 +178,78 @@ a:hover { text-decoration: underline; }
 
 /* ============================================================
    BOTONES
+   Grandes (44 px de alto como mínimo). Naranja = la acción principal de la pantalla
+   (Guardar, Agregar, Pedir cita). Verde azulado = las demás acciones.
    ============================================================ */
-.btn { font-weight: 700; border-radius: 999px; padding-inline: 1.1rem; }
-.btn-sm { padding-inline: 0.8rem; }
+.btn {
+    font-weight: 700;
+    border-radius: 0.6rem;
+    padding: 0.5rem 1.2rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 1rem; }
 .btn-primary {
-    --bs-btn-bg: var(--color-principal);
-    --bs-btn-border-color: var(--color-principal);
-    --bs-btn-color: var(--color-texto);
-    --bs-btn-hover-bg: var(--color-principal-oscuro);
-    --bs-btn-hover-border-color: var(--color-principal-oscuro);
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: var(--color-principal-oscuro);
-    --bs-btn-active-border-color: var(--color-principal-oscuro);
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-disabled-bg: var(--color-principal-suave);
-    --bs-btn-disabled-border-color: var(--color-principal-suave);
-    --bs-btn-disabled-color: var(--color-texto-suave);
-    --bs-btn-focus-shadow-rgb: 244, 167, 185;
-}
-.btn-secondary {
-    --bs-btn-bg: var(--color-secundario);
-    --bs-btn-border-color: var(--color-secundario);
-    --bs-btn-color: var(--color-texto);
-    --bs-btn-hover-bg: var(--color-acento);
-    --bs-btn-hover-border-color: var(--color-acento);
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: var(--color-acento-oscuro);
-    --bs-btn-active-border-color: var(--color-acento-oscuro);
-    --bs-btn-active-color: #ffffff;
-}
-.btn-acento {
     --bs-btn-bg: var(--color-acento);
     --bs-btn-border-color: var(--color-acento);
-    --bs-btn-color: #ffffff;
+    --bs-btn-color: var(--color-texto);
     --bs-btn-hover-bg: var(--color-acento-oscuro);
     --bs-btn-hover-border-color: var(--color-acento-oscuro);
     --bs-btn-hover-color: #ffffff;
     --bs-btn-active-bg: var(--color-acento-oscuro);
     --bs-btn-active-border-color: var(--color-acento-oscuro);
     --bs-btn-active-color: #ffffff;
+    --bs-btn-disabled-bg: #f7c89c;
+    --bs-btn-disabled-border-color: #f7c89c;
+    --bs-btn-disabled-color: var(--color-texto-suave);
+    --bs-btn-focus-shadow-rgb: 242, 140, 56;
 }
-.btn-outline-primary {
+.btn-secondary, .btn-acento {
+    --bs-btn-bg: var(--color-principal);
+    --bs-btn-border-color: var(--color-principal);
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: var(--color-principal-oscuro);
+    --bs-btn-hover-border-color: var(--color-principal-oscuro);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-bg: var(--color-principal-oscuro);
+    --bs-btn-active-border-color: var(--color-principal-oscuro);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 47, 143, 131;
+}
+.btn-outline-primary, .btn-outline-secondary {
     --bs-btn-color: var(--color-principal-oscuro);
     --bs-btn-border-color: var(--color-principal);
-    --bs-btn-hover-bg: var(--color-principal-suave);
+    --bs-btn-hover-bg: var(--color-principal);
     --bs-btn-hover-border-color: var(--color-principal);
-    --bs-btn-hover-color: var(--color-texto);
-    --bs-btn-active-bg: var(--color-principal);
-    --bs-btn-active-border-color: var(--color-principal);
-    --bs-btn-active-color: var(--color-texto);
-}
-.btn-outline-secondary {
-    --bs-btn-color: var(--color-acento-oscuro);
-    --bs-btn-border-color: var(--color-secundario);
-    --bs-btn-hover-bg: var(--color-secundario-suave);
-    --bs-btn-hover-border-color: var(--color-secundario);
-    --bs-btn-hover-color: var(--color-texto);
-    --bs-btn-active-bg: var(--color-secundario);
-    --bs-btn-active-border-color: var(--color-secundario);
-    --bs-btn-active-color: var(--color-texto);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-bg: var(--color-principal-oscuro);
+    --bs-btn-active-border-color: var(--color-principal-oscuro);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 47, 143, 131;
 }
 .btn-peligro {
-    --bs-btn-bg: var(--estado-cancelado-fondo);
-    --bs-btn-border-color: var(--estado-cancelado-fondo);
-    --bs-btn-color: var(--estado-cancelado-texto);
-    --bs-btn-hover-bg: var(--estado-cancelado-texto);
-    --bs-btn-hover-border-color: var(--estado-cancelado-texto);
+    --bs-btn-bg: var(--color-peligro);
+    --bs-btn-border-color: var(--color-peligro);
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: #b43232;
+    --bs-btn-hover-border-color: #b43232;
     --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: var(--estado-cancelado-texto);
-    --bs-btn-active-border-color: var(--estado-cancelado-texto);
+    --bs-btn-active-bg: #b43232;
+    --bs-btn-active-border-color: #b43232;
     --bs-btn-active-color: #ffffff;
 }
 .btn-exito {
-    --bs-btn-bg: var(--estado-pagado-fondo);
-    --bs-btn-border-color: var(--estado-pagado-fondo);
-    --bs-btn-color: var(--estado-pagado-texto);
-    --bs-btn-hover-bg: var(--estado-pagado-texto);
-    --bs-btn-hover-border-color: var(--estado-pagado-texto);
+    --bs-btn-bg: var(--color-exito);
+    --bs-btn-border-color: var(--color-exito);
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: #2f7c46;
+    --bs-btn-hover-border-color: #2f7c46;
     --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: var(--estado-pagado-texto);
-    --bs-btn-active-border-color: var(--estado-pagado-texto);
+    --bs-btn-active-bg: #2f7c46;
+    --bs-btn-active-border-color: #2f7c46;
     --bs-btn-active-color: #ffffff;
 }
 
@@ -270,8 +265,7 @@ a:hover { text-decoration: underline; }
     box-shadow: 0 4px 18px var(--color-sombra);
 }
 .card-header { font-weight: 800; }
-.card-hover { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.card-hover:hover { transform: translateY(-3px); box-shadow: 0 10px 26px var(--color-sombra); }
+.card-hover:hover { box-shadow: 0 6px 18px var(--color-sombra); }
 
 .tarjeta-estadistica .icono,
 .icono-modulo {
@@ -328,7 +322,7 @@ a:hover { text-decoration: underline; }
     color: var(--modalidad-texto);
     border: 1px solid var(--color-borde);
 }
-.badge-suave { background: var(--color-secundario-suave); color: var(--color-acento-oscuro); }
+.badge-suave { background: var(--color-secundario-suave); color: var(--color-texto); }
 .badge-activo { background: var(--estado-pagado-fondo); color: var(--estado-pagado-texto); }
 .badge-inactivo { background: var(--estado-cancelado-fondo); color: var(--estado-cancelado-texto); }
 
@@ -520,3 +514,18 @@ a:hover { text-decoration: underline; }
 .fc .evento-ocupado { background: var(--estado-cancelado-fondo); border-color: var(--estado-cancelado-texto); color: var(--estado-cancelado-texto); }
 .fc .evento-bloqueado { background: var(--color-secundario-suave); border-color: var(--color-acento); color: var(--color-acento-oscuro); }
 .fc .fc-event-title, .fc .fc-event-time { color: inherit; font-weight: 700; }
+
+
+/* ============================================================
+   REGLAS BASE DE LA EVA 4: LETRA GRANDE, SIN ANIMACIONES, HUELLITA
+   ============================================================ */
+html { font-size: 18px; }                       /* todo lo demás (rem) crece a partir de aquí */
+body { line-height: 1.5; }
+.form-control, .form-select { min-height: 44px; }
+.form-label { font-size: 1rem; }
+*, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+.marca-huella { font-size: 1.1rem; margin-right: 0.25rem; }
+@media (max-width: 575.98px) {
+    .btn { width: auto; }
+    .navbar-petcare .navbar-brand { font-size: 1.2rem; }
+}
