@@ -44,6 +44,7 @@ class SubirArchivosPorApiTests(TestCase):
         }, **self.cab(self.recep))
         self.assertEqual(r.status_code, 201, r.content)
         datos = r.json()
+        self.assertTrue(datos["activa"], "sin enviar 'activa' en el formulario, la mascota debe quedar activa")
         self.assertNotIn("foto", datos)                       # el archivo no se devuelve: solo su dirección
         self.assertRegex(datos["foto_url"], r"/api/mascotas/\d+/foto/$")
         self.assertNotIn("/media/", datos["foto_url"])

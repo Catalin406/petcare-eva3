@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citas · PetCare</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header id="cabecera" class="cabecera"></header>
+    <main class="contenedor">
+        <div id="mensajes" aria-live="polite"></div>
+
+        <div class="encabezado">
+            <div>
+                <h1>Citas</h1>
+                <p class="subtitulo" id="subtitulo"></p>
+            </div>
+            <button type="button" class="boton boton-principal" id="boton-pedir" hidden>Pedir cita</button>
+        </div>
+
+        <div class="buscador">
+            <label for="filtro-estado" style="margin:0;align-self:center">Mostrar:</label>
+            <select id="filtro-estado">
+                <option value="">Todas las citas</option>
+                <option value="PROGRAMADA">Programadas</option>
+                <option value="CONFIRMADA">Confirmadas</option>
+                <option value="ATENDIDA">Atendidas</option>
+                <option value="CANCELADA">Canceladas</option>
+            </select>
+        </div>
+
+        <div id="lista" class="rejilla"></div>
+        <div id="vacio" class="vacio" hidden></div>
+        <p style="text-align:center;margin-top:1rem"><button type="button" class="boton boton-claro" id="boton-mas" hidden>Ver más citas</button></p>
+
+        <!-- Formulario para pedir una cita -->
+        <dialog id="dialogo" aria-labelledby="titulo-dialogo">
+            <h2 id="titulo-dialogo">Pedir cita</h2>
+            <form id="formulario" novalidate>
+                <label for="mascota">Mascota</label>
+                <select id="mascota" name="mascota" required></select>
+                <div class="error-campo" data-error="mascota"></div>
+
+                <label for="profesional">Veterinario/a</label>
+                <select id="profesional" name="profesional" required></select>
+                <div class="error-campo" data-error="profesional"></div>
+
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" required>
+
+                <label for="hora">Hora disponible</label>
+                <select id="hora" name="hora" required><option value="">Primero elige veterinario/a y fecha</option></select>
+                <div class="error-campo" data-error="inicio"></div>
+
+                <label for="motivo">Motivo de la consulta</label>
+                <input id="motivo" name="motivo" type="text" maxlength="200" placeholder="Por ejemplo: vacuna anual" required>
+                <div class="error-campo" data-error="motivo"></div>
+
+                <div class="pie-formulario">
+                    <button type="submit" class="boton boton-principal" id="boton-guardar">Guardar cita</button>
+                    <button type="button" class="boton boton-claro" id="boton-cancelar">Cancelar</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+    <footer class="pie">🐾 PetCare · Desarrollado por Catalina Quezada Sanzana · INACAP</footer>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/citas.js"></script>
+</body>
+</html>

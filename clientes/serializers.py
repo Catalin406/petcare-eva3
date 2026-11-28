@@ -77,6 +77,9 @@ class MascotaSerializer(serializers.ModelSerializer):
     edad = serializers.CharField(source="edad_texto", read_only=True)
     tutor_nombre = serializers.CharField(source="tutor.nombre_completo", read_only=True)
     foto = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    # default=True a propósito: en un formulario multipart (el que envía el frontend con la foto)
+    # DRF toma un campo booleano ausente como False, y una mascota nueva quedaría inactiva.
+    activa = serializers.BooleanField(default=True)
     foto_url = serializers.SerializerMethodField()
 
     class Meta:
