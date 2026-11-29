@@ -19,6 +19,20 @@ def leer(*partes):
 
 
 class EstructuraTests(SimpleTestCase):
+    def test_no_hay_estilos_en_linea_porque_la_csp_los_bloquea(self):
+        # La CSP del Nginx del frontend usa style-src 'self' (sin 'unsafe-inline'): todo estilo va en css/estilo.css.
+        # Se permite element.style.propiedad = valor, pero no style="...", setAttribute("style") ni cssText.
+        archivos = [*PAGINAS, *(f"js/{p.name}" for p in (FRONTEND / "js").glob("*.js"))]
+        for archivo in archivos:
+            texto = leer(archivo)
+            self.assertNotRegex(texto, r"""(?i)style\s*=\s*["']""", f"atributo style en {archivo}")
+            self.assertNotRegex(texto, r"""(?i)["']?style["']?\s*:\s*["']""", f"style generado por JavaScript en {archivo}")
+            self.assertNotRegex(texto, r"""setAttribute\(\s*["']style["']""", archivo)
+            self.assertNotIn("cssText", texto, archivo)
+            self.assertNotIn("<style", texto, archivo)
+            self.assertNotIn("innerHTML", texto, archivo)
+        self.assertNotIn("unsafe-inline", (FRONTEND.parent / "deploy" / "nginx-frontend.conf").read_text(encoding="utf-8"))
+
     def test_hay_exactamente_cuatro_paginas(self):
         self.assertEqual(sorted(p.name for p in FRONTEND.glob("*.html")), sorted(PAGINAS))
 
