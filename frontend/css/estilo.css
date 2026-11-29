@@ -1,0 +1,161 @@
+/* ============================================================
+   ESTILO.CSS / DISEÑO SIMPLE DE PETCARE (EVA 4)
+   Letra de sistema de 18 px, botones grandes (44 px o más), buen contraste,
+   sin animaciones ni adornos. Misma paleta que las pantallas de Django.
+   ============================================================ */
+:root {
+    --primario: #2f8f83;        /* verde azulado: botones y enlaces */
+    --primario-oscuro: #236f66;
+    --acento: #f28c38;          /* naranja: la acción principal */
+    --acento-oscuro: #a8540c;
+    --fondo: #fff8ee;           /* crema */
+    --texto: #4a3728;           /* café oscuro suave */
+    --texto-suave: #6f5a47;
+    --suave: #dceff2;           /* celeste muy claro: tarjetas y filas alternas */
+    --borde: #e6dccb;
+    --exito: #3e9e5a;
+    --peligro: #d64545;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+*, *::before, *::after { transition: none !important; animation: none !important; }
+a { color: var(--primario-oscuro); }
+h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+p { margin: 0 0 0.75rem; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* ---------- Cabecera y menú ---------- */
+.cabecera {
+    background: #fff;
+    border-bottom: 4px solid var(--primario);
+    padding: 0.6rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+.marca { font-size: 1.3rem; font-weight: 800; color: var(--texto); text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1; }
+.menu a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 1rem;
+    border-radius: 0.6rem;
+    font-weight: 700;
+    color: var(--texto);
+    text-decoration: none;
+}
+.menu a:hover { background: var(--suave); }
+.menu a.activo { background: var(--primario); color: #fff; }
+.usuario { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+
+/* ---------- Estructura ---------- */
+.contenedor { width: 100%; max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; flex: 1; }
+.pie { text-align: center; padding: 1rem; background: var(--suave); border-top: 4px solid var(--primario); font-size: 0.9rem; }
+.encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; }
+.subtitulo { color: var(--texto-suave); margin: 0; }
+
+/* ---------- Botones: grandes y con verbos claros ---------- */
+.boton {
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid var(--primario);
+    border-radius: 0.6rem;
+    background: var(--primario);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    text-decoration: none;
+}
+.boton:hover { background: var(--primario-oscuro); border-color: var(--primario-oscuro); }
+.boton:disabled { opacity: 0.6; cursor: wait; }
+.boton-principal { background: var(--acento); border-color: var(--acento); color: var(--texto); }
+.boton-principal:hover { background: var(--acento-oscuro); border-color: var(--acento-oscuro); color: #fff; }
+.boton-claro { background: #fff; color: var(--primario-oscuro); }
+.boton-claro:hover { background: var(--suave); color: var(--primario-oscuro); }
+.boton-peligro { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.boton-peligro:hover { background: #b43232; border-color: #b43232; }
+
+/* ---------- Mensajes ---------- */
+.mensaje { padding: 0.8rem 1rem; border-radius: 0.6rem; margin-bottom: 1rem; font-weight: 700; border: 2px solid transparent; }
+.mensaje-exito { background: #dbf0e1; color: #1d5a33; border-color: var(--exito); }
+.mensaje-error { background: #f8dada; color: #8f2626; border-color: var(--peligro); }
+
+/* ---------- Tarjetas ---------- */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 0.8rem; padding: 1rem; }
+.tarjeta-grande {
+    display: block;
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--texto);
+    text-decoration: none;
+    border: 2px solid var(--primario);
+    background: #fff;
+    border-radius: 0.8rem;
+}
+.tarjeta-grande:hover { background: var(--suave); }
+.tarjeta-grande .icono { font-size: 2.5rem; display: block; }
+.tarjeta-grande strong { font-size: 1.4rem; display: block; }
+.ayuda { background: var(--suave); border-radius: 0.8rem; padding: 1rem 1.25rem; margin-top: 1.25rem; }
+.ayuda ol { margin: 0; padding-left: 1.3rem; }
+.ayuda li { margin-bottom: 0.3rem; }
+
+.mascota { display: flex; gap: 0.9rem; align-items: flex-start; }
+.mascota img, .sin-foto {
+    width: 72px; height: 72px; flex: none; border-radius: 50%; object-fit: cover; background: var(--suave);
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 3px solid var(--suave);
+}
+.mascota h2 { margin: 0; }
+.mascota .datos { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.etiqueta { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: var(--suave); }
+.etiqueta-programada { background: #fdecc8; color: #7a5500; }
+.etiqueta-confirmada { background: #dcefef; color: #1f5f66; }
+.etiqueta-atendida { background: #dbf0e1; color: #1d5a33; }
+.etiqueta-cancelada, .etiqueta-inactiva { background: #f8dada; color: #8f2626; }
+.vacio { text-align: center; padding: 2rem 1rem; color: var(--texto-suave); background: #fff; border: 2px dashed var(--borde); border-radius: 0.8rem; }
+
+/* ---------- Formularios ---------- */
+label { display: block; font-weight: 700; margin: 0.8rem 0 0.2rem; }
+input, select, textarea {
+    width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; font: inherit; color: var(--texto);
+    background: #fff; border: 2px solid var(--borde); border-radius: 0.5rem;
+}
+input[type="file"] { padding: 0.5rem; }
+.error-campo { color: #8f2626; font-weight: 700; font-size: 0.9rem; min-height: 0; }
+.buscador { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.buscador input { flex: 1; min-width: 200px; }
+.buscador select { width: auto; }
+.pie-formulario { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+
+dialog { border: 3px solid var(--primario); border-radius: 0.8rem; padding: 1.25rem; width: min(520px, 94vw); background: var(--fondo); color: var(--texto); }
+dialog::backdrop { background: rgba(74, 55, 40, 0.5); }
+
+/* ---------- Ingreso ---------- */
+.ingreso { max-width: 420px; margin: 2rem auto; }
+.ingreso .tarjeta { padding: 1.5rem; }
+.ingreso h1 { text-align: center; }
+
+@media (max-width: 600px) {
+    .usuario { width: 100%; justify-content: space-between; }
+    .contenedor { padding: 1rem 0.75rem 1.5rem; }
+}

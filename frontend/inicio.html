@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio · PetCare</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header id="cabecera" class="cabecera"></header>
+    <main class="contenedor">
+        <div id="mensajes" aria-live="polite"></div>
+        <h1 id="saludo">Hola</h1>
+        <p class="subtitulo" id="rol"></p>
+
+        <div class="rejilla" style="margin-top:1.25rem">
+            <a class="tarjeta-grande" href="mascotas.html"><span class="icono" aria-hidden="true">🐶</span><strong>Mascotas</strong><span>Ver y buscar</span></a>
+            <a class="tarjeta-grande" href="citas.html"><span class="icono" aria-hidden="true">📅</span><strong>Citas</strong><span>Ver y pedir una hora</span></a>
+        </div>
+
+        <section class="ayuda" aria-labelledby="como-se-usa">
+            <h2 id="como-se-usa">¿Cómo se usa?</h2>
+            <ol id="pasos"></ol>
+        </section>
+    </main>
+    <footer class="pie">🐾 PetCare · Desarrollado por Catalina Quezada Sanzana · INACAP</footer>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/inicio.js"></script>
+</body>
+</html>

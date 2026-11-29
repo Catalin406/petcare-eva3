@@ -8,3 +8,7 @@ psycopg[binary]==3.3.6
 python-decouple==3.8
 gunicorn==26.2.0
 Pillow==13.0.0
+# EVA 4: archivos privados en S3 (usa el rol de IAM de la EC2, sin claves) y CORS solo para pruebas locales
+django-storages[s3]==1.14.6
+boto3==1.44.13
+django-cors-headers==4.9.0

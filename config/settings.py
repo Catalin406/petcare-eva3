@@ -113,6 +113,17 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# ============================================================
+# CORS (solo para probar el frontend en local)
+# En producción CORS lo resuelve la API Gateway. Aquí solo se activa si existe la variable
+# CORS_ALLOWED_ORIGINS (lista separada por comas, ej.: http://localhost:5500). Si está
+# vacía o no existe, NO se agrega ningún encabezado CORS.
+# ============================================================
+CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+if CORS_ALLOWED_ORIGINS:
+    INSTALLED_APPS.append("corsheaders")
+    MIDDLEWARE.insert(0, "corsheaders.middleware.CorsMiddleware")  # primero: responde las consultas previas (OPTIONS)
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
@@ -148,8 +159,31 @@ DATABASES = {
         "PASSWORD": config("DB_PASSWORD"),
         "HOST": config("DB_HOST", default="localhost"),
         "PORT": config("DB_PORT", default="5432"),
+        # Cifrado de la conexión (TLS) entre Django y PostgreSQL. En local sirve "prefer"
+        # (usa TLS si el servidor lo ofrece). En el servidor con RDS se usa DB_SSLMODE=require,
+        # que obliga a cifrar y falla si no se puede.
+        "OPTIONS": {"sslmode": config("DB_SSLMODE", default="prefer")},
     }
 }
+
+# ============================================================
+# HASH DE CONTRASEÑAS
+# Django NUNCA guarda la contraseña: guarda un "hash", que es el resultado de una
+# operación en un solo sentido (no se puede deshacer).
+# PBKDF2 con SHA-256 hace tres cosas para que sea difícil de atacar:
+#   1) SALT: un texto aleatorio distinto para cada usuario. Dos personas con la misma
+#      contraseña terminan con hashes distintos.
+#   2) ITERACIONES: repite el cálculo cientos de miles de veces (hoy 1.000.000). Para
+#      un usuario normal es imperceptible; para quien prueba millones de claves es carísimo.
+#   3) Formato guardado:  algoritmo$iteraciones$salt$hash
+# El primero de la lista es el que se usa al guardar; los demás solo sirven para
+# reconocer claves antiguas. Con "python manage.py mostrar_hash <usuario>" se ve en vivo.
+# (El hasher MD5 solo existe al final de este archivo, dentro del bloque de pruebas.)
+# ============================================================
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",      # PBKDF2 + SHA-256 (el que se usa)
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",  # solo para reconocer hashes antiguos
+]
 
 # ============================================================
 # USUARIO PERSONALIZADO Y RUTAS DE AUTENTICACIÓN
@@ -192,6 +226,27 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 ARCHIVOS_PRIVADOS_ROOT = BASE_DIR / "archivos_privados"
 ARCHIVO_MAX_MB = 5
+
+# ------------------------------------------------------------
+# ARCHIVOS PRIVADOS EN AMAZON S3 (opcional)
+# USAR_S3=False (por defecto): se guardan en disco, como en desarrollo y pruebas.
+# USAR_S3=True: fotos y exámenes van a un bucket PRIVADO de S3. Sigue valiendo la misma
+# regla: primero se revisa login y permisos, y solo entonces se entrega una dirección
+# prefirmada que dura 5 minutos. No hay claves de acceso en el código ni en .env:
+# boto3 usa automáticamente el rol de IAM de la EC2 (LabInstanceProfile).
+# ------------------------------------------------------------
+USAR_S3 = config("USAR_S3", default=False, cast=bool)
+AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME", default="")
+AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="us-east-1")
+AWS_DEFAULT_ACL = None            # sin ACL públicas: el bucket queda privado
+AWS_QUERYSTRING_AUTH = True       # las direcciones llevan una firma temporal
+AWS_QUERYSTRING_EXPIRE = 300      # y vencen a los 5 minutos
+AWS_S3_SIGNATURE_VERSION = "s3v4"
+AWS_S3_FILE_OVERWRITE = False     # un archivo nuevo nunca pisa a otro con el mismo nombre
+if USAR_S3 and not AWS_STORAGE_BUCKET_NAME:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("USAR_S3=True necesita AWS_STORAGE_BUCKET_NAME en el .env (no lo dejes vacío).")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

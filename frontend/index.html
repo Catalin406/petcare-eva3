@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · PetCare</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <main class="contenedor">
+        <div class="ingreso">
+            <h1><span aria-hidden="true">🐾</span> PetCare</h1>
+            <p class="subtitulo" style="text-align:center">Clínica veterinaria. Escribe tu usuario y tu contraseña para entrar.</p>
+            <div id="mensajes" aria-live="polite"></div>
+            <form id="formulario-ingreso" class="tarjeta" novalidate>
+                <label for="usuario">Usuario</label>
+                <input id="usuario" name="username" type="text" autocomplete="username" autofocus required>
+                <label for="clave">Contraseña</label>
+                <input id="clave" name="password" type="password" autocomplete="current-password" required>
+                <div class="pie-formulario">
+                    <button type="submit" class="boton boton-principal" id="boton-ingresar">Iniciar sesión</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer class="pie">🐾 PetCare · Desarrollado por Catalina Quezada Sanzana · INACAP</footer>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

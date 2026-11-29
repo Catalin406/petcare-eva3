@@ -1,15 +1,61 @@
 # 🐾 PetCare — Sistema de Gestión de Citas y Fichas Médicas para Veterinaria
 
-Proyecto de la **Evaluación 3 (individual)** de *Desarrollo Backend* — INACAP.
+Proyecto de *Desarrollo Backend* — INACAP: Evaluación 3 (el sistema) y **Evaluación 4 (el sistema repartido en servicios de AWS y con seguridad demostrable)**.
 **Autora:** Catalina Quezada Sanzana · **Proyecto 1:** Sistema de Gestión de Citas y Fichas Médicas para Veterinaria.
 
 | | |
 |---|---|
 | **Sitio en producción** | <https://codelab-catalina.duckdns.org> |
-| **IP pública (AWS EC2)** | `54.152.231.63` |
+| **Frontend (pantalla simple)** | `http://<IP pública de la EC2 del frontend>/` (ver consola de AWS) |
+| **API Gateway** | <https://g2abjxyyz9.execute-api.us-east-1.amazonaws.com/api> |
 | **Documentación de la API (Swagger)** | <https://codelab-catalina.duckdns.org/api/docs/> (exige iniciar sesión en el sitio, cualquier rol) |
 | **Django Admin** | <https://codelab-catalina.duckdns.org/admin/> |
 | **Repositorio** | <https://github.com/Catalin406/petcare-eva3> |
+
+---
+
+## Arquitectura de la EVA 4
+
+El sistema se separó en servicios de AWS. Cada pieza hace una sola cosa:
+
+```
+                         ┌──────────────────────────────┐
+  Navegador ───────────▶ │ EC2 del FRONTEND             │  HTML + CSS + JavaScript (Nginx, sin Python)
+      │                  └──────────────────────────────┘
+      │  JSON + token JWT
+      ▼
+┌──────────────┐  límite 2 solicitudes/seg   ┌───────────────────────────────────────────┐
+│ API Gateway  │ ──────────────────────────▶ │ EC2 del BACKEND: Nginx → Gunicorn → Django │
+└──────────────┘                             └──────────────┬────────────────┬───────────┘
+                                                            │ TLS            │ rol de IAM (sin claves)
+                                                            ▼                ▼
+                                                   ┌────────────────┐  ┌──────────────────────┐
+                                                   │ RDS PostgreSQL │  │ S3 privado           │
+                                                   │ (privada, 16)  │  │ fotos y exámenes     │
+                                                   └────────────────┘  └──────────────────────┘
+                       CloudWatch: métricas, registros y alarmas de todas las piezas
+```
+
+| Pieza | Para qué sirve | Seguridad que se demuestra |
+|---|---|---|
+| **EC2 del frontend** | Entrega las 4 pantallas (carpeta [`frontend/`](frontend/)) con Nginx. No tiene lógica ni claves. | Cabeceras de seguridad y política de contenido (CSP) |
+| **API Gateway** | Única puerta de entrada de la API. | Límite de 2 solicitudes por segundo (respuesta 429) y CORS |
+| **EC2 del backend** | Django + DRF: reglas del negocio, permisos por rol y JWT. | Login obligatorio, permisos por objeto, PBKDF2, HTTPS |
+| **RDS PostgreSQL** | Guarda los datos (tablas relacionales y restricciones). Privada y cifrada. | Conexión con TLS (`DB_SSLMODE=require`) |
+| **S3 (bucket privado)** | Guarda fotos de mascotas y exámenes. | Sin acceso público, cifrado, enlaces prefirmados de 5 minutos, rol de IAM sin claves en el código |
+| **CloudWatch** | Muestra métricas y permite alarmas. | Detectar errores 5XX, 429 y caídas |
+
+### Índice de documentos
+
+| Documento | Para qué sirve |
+|---|---|
+| [`docs/GUIA_DE_USO.md`](docs/GUIA_DE_USO.md) | Guion de demostración de 10 pasos, con los comandos para comprobar en RDS y S3 |
+| [`docs/DESPLIEGUE_EVA4.md`](docs/DESPLIEGUE_EVA4.md) | Pasos exactos para actualizar el backend y montar el frontend |
+| [`docs/HALLAZGOS_SAST.md`](docs/HALLAZGOS_SAST.md) | Resultado del análisis de seguridad estática (`check --deploy` y bandit) |
+| [`GUIA_DEFENSA.md`](GUIA_DEFENSA.md) | Arquitectura de la EVA 3, mapa de la rúbrica y preguntas de defensa |
+| [`prompts_ia.md`](prompts_ia.md) | Registro del uso de inteligencia artificial |
+| [`deploy/`](deploy/) | Nginx del backend y del frontend, Gunicorn, cron y `.env` de ejemplo |
+| [`sonar-project.properties`](sonar-project.properties) | Configuración de SonarQube |
 
 ---
 
@@ -30,10 +76,11 @@ Una clínica veterinaria tenía tres dolores:
 | Lenguaje | Python 3.12 |
 | Framework | Django 5.2 LTS |
 | API | Django REST Framework · SimpleJWT (JWT) · drf-spectacular (Swagger/OpenAPI) · django-filter |
-| Base de datos | **PostgreSQL** (psycopg 3). No se usa SQLite. |
+| Base de datos | **PostgreSQL** (psycopg 3); en producción, **Amazon RDS** con conexión TLS. No se usa SQLite. |
+| Archivos | Disco en desarrollo; **Amazon S3 privado** en producción (django-storages + boto3, enlaces prefirmados de 5 minutos) |
 | Configuración | python-decouple + archivo `.env` |
-| Front | Plantillas Django · Bootstrap 5.3 + Bootstrap Icons · FullCalendar 6 |
-| Servidor | Nginx (HTTPS con Let's Encrypt) → Gunicorn → Django, en Ubuntu 24.04 sobre AWS EC2 |
+| Front | **Frontend separado** (HTML + CSS + JavaScript simple, sin Node ni librerías) que habla con la API por JSON y JWT · Pantallas del sistema completo con plantillas Django (Bootstrap 5.3, FullCalendar 6) |
+| Servidores | EC2 del frontend (Nginx) · API Gateway · EC2 del backend (Nginx con HTTPS de Let's Encrypt → Gunicorn → Django), Ubuntu 24.04 |
 | Zona horaria / idioma | `America/Santiago` · `es-cl` |
 
 ## 3. Roles y permisos
@@ -95,6 +142,22 @@ python manage.py runserver          # http://127.0.0.1:8000/
 
 Los **correos** de los recordatorios se imprimen en la consola del servidor (backend de consola por defecto). Para ver el efecto: `python manage.py generar_recordatorios`.
 
+### 4.3 Probar el frontend en tu computador
+
+El frontend es una carpeta de archivos estáticos: no necesita Node ni instalación.
+
+```powershell
+# Terminal 1: el backend con CORS permitido para el frontend de pruebas
+#   (en tu .env agrega:  CORS_ALLOWED_ORIGINS=http://localhost:5500)
+python manage.py runserver
+
+# Terminal 2: el frontend en el puerto 5500
+python -m http.server 5500 --directory frontend
+```
+
+1. Edita **solo** `frontend/config.js` y deja `const API_BASE = "http://127.0.0.1:8000/api";` (**vuelve a poner la dirección de la API Gateway antes de subir**).
+2. Abre <http://localhost:5500/> e inicia sesión con un usuario de demostración (sección 9).
+
 ## 5. Variables de entorno
 
 Todo lo sensible o dependiente del entorno se configura en `.env` (nunca en el código). Plantilla: [`.env.example`](.env.example).
@@ -107,7 +170,12 @@ Todo lo sensible o dependiente del entorno se configura en `.env` (nunca en el c
 | `DEBUG` | | `False` | `True` solo en local. |
 | `ALLOWED_HOSTS` | | `localhost,127.0.0.1` | Lista separada por comas. |
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` | ✅ | — | Conexión a PostgreSQL. |
-| `DB_HOST` / `DB_PORT` | | `localhost` / `5432` | |
+| `DB_HOST` / `DB_PORT` | | `localhost` / `5432` | En el servidor, el endpoint de RDS |
+| `DB_SSLMODE` | | `prefer` | Cifrado de la conexión con la base. En el servidor: `require` (obliga TLS) |
+| `USAR_S3` | | `False` | `True` en el servidor: fotos y exámenes van al bucket privado de S3 (sin claves: usa el rol de IAM) |
+| `AWS_STORAGE_BUCKET_NAME` | si `USAR_S3=True` | — | Nombre del bucket. No lo dejes vacío |
+| `AWS_S3_REGION_NAME` | | `us-east-1` | Región del bucket |
+| `CORS_ALLOWED_ORIGINS` | | vacío | **Solo para probar el frontend en tu computador** (ej.: `http://localhost:5500`). En producción CORS lo maneja la API Gateway: no la definas |
 | `CSRF_TRUSTED_ORIGINS` | | vacío | Orígenes https aceptados en POST (servidor). |
 | `DETRAS_DE_PROXY_HTTPS` | | `False` | `True` en el servidor: confía en `X-Forwarded-Proto`, redirige a https, cookies seguras y HSTS. |
 | `COOKIES_SEGURAS` | | = `DETRAS_DE_PROXY_HTTPS` | Fuerza cookies `Secure` aunque no haya proxy. |
@@ -121,7 +189,7 @@ Todo lo sensible o dependiente del entorno se configura en `.env` (nunca en el c
 ## 6. Pruebas
 
 ```powershell
-python manage.py test                    # todas (334 pruebas, ~1 min)
+python manage.py test                    # todas (401 pruebas, ~1 min)
 python manage.py test agenda             # una app
 python manage.py check
 python manage.py check --deploy          # con las variables de producción (ver deploy/env.produccion.ejemplo)
@@ -145,7 +213,9 @@ clinica/       FichaClinica, Atencion, Receta, Examen (línea de tiempo, adjunto
 vacunacion/    Vacuna, RegistroVacuna, ControlPeriodico, Recordatorio, comando generar_recordatorios
 templates/     base, navbar por rol, 403/404/500, admin/ (marca PetCare)
 static/        css/tema.css, admin/css/petcare_admin.css, js/ (calendario, formulario de cita)
-deploy/        nginx, gunicorn (systemd), cron y .env de producción de ejemplo
+frontend/      pantallas estáticas (index, inicio, mascotas, citas) + config.js + js/ + css/
+docs/          guía de uso, despliegue de la EVA 4 y hallazgos de seguridad estática
+deploy/        nginx (backend y frontend), gunicorn (systemd), cron y .env de producción de ejemplo
 ```
 
 La lógica de negocio vive en cada `servicios.py`; las vistas web, la API, el Admin y el seed solo los llaman.
@@ -172,7 +242,9 @@ Se crean con `python manage.py seed_data` (también en el servidor). *Son solo p
 
 ## 10. Despliegue en AWS EC2 (Ubuntu 24.04 + Nginx + Gunicorn + PostgreSQL)
 
-Datos del servidor: IP pública **54.152.231.63** · dominio **codelab-catalina.duckdns.org** (DuckDNS apunta a esa IP). Los archivos de ejemplo están en [`deploy/`](deploy/).
+> **EVA 4:** la base de datos pasó a **RDS**, los archivos a **S3** y el frontend a una EC2 aparte. Los pasos vigentes están en [`docs/DESPLIEGUE_EVA4.md`](docs/DESPLIEGUE_EVA4.md). Esta sección describe la instalación base del backend.
+
+Datos del servidor: dominio **codelab-catalina.duckdns.org** (DuckDNS apunta a la IP pública de la EC2 del backend; se ve en la consola de AWS). Los archivos de ejemplo están en [`deploy/`](deploy/).
 
 ### 10.1 Grupo de seguridad (AWS)
 
@@ -181,7 +253,7 @@ Datos del servidor: IP pública **54.152.231.63** · dominio **codelab-catalina.
 | 22 (SSH) | Tu IP | Administrar el servidor |
 | 80 (HTTP) | 0.0.0.0/0 | Redirección a https y desafío de Let's Encrypt |
 | 443 (HTTPS) | 0.0.0.0/0 | El sitio |
-| 5432 (PostgreSQL) | **cerrado** | La base solo se usa desde el propio servidor |
+| 5432 (PostgreSQL) | **cerrado a Internet** | Con RDS, solo se permite desde el grupo de seguridad de la EC2 del backend |
 | 8000 (Gunicorn) | **cerrado** | Gunicorn escucha solo en `127.0.0.1` |
 
 ### 10.2 Paquetes y base de datos
@@ -212,7 +284,7 @@ python manage.py check --deploy                           # debe terminar sin ad
 mkdir -p archivos_privados && chmod 750 archivos_privados
 ```
 
-Variables del `.env` del servidor: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS=codelab-catalina.duckdns.org,54.152.231.63,localhost,127.0.0.1` (los dos últimos sirven para probar con `curl` desde el propio servidor), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST=localhost`, `DB_PORT=5432`, `CSRF_TRUSTED_ORIGINS=https://codelab-catalina.duckdns.org`, `DETRAS_DE_PROXY_HTTPS=True`, `ALUMNO_NOMBRE`.
+Variables del `.env` del servidor: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS=codelab-catalina.duckdns.org,localhost,127.0.0.1` (los dos últimos sirven para probar con `curl` desde el propio servidor), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST=localhost`, `DB_PORT=5432`, `CSRF_TRUSTED_ORIGINS=https://codelab-catalina.duckdns.org`, `DETRAS_DE_PROXY_HTTPS=True`, `ALUMNO_NOMBRE`.
 
 ### 10.4 Gunicorn como servicio
 
@@ -240,7 +312,9 @@ sudo nginx -t && sudo systemctl reload nginx
 crontab -e      # pegar la línea de deploy/cron-recordatorios
 ```
 
-### 10.7 ⚠️ Archivos privados: Nginx NO debe exponer esa carpeta
+### 10.7 ⚠️ Archivos privados: nunca públicos
+
+> **Con `USAR_S3=True` (EVA 4)** los archivos viven en un bucket S3 privado: la vista revisa login y permisos y luego redirige a un enlace prefirmado que vence a los 5 minutos. El resto de esta sección describe el modo en disco (desarrollo).
 
 Las **fotos de mascotas** y los **adjuntos de exámenes** son datos clínicos. Se guardan en `archivos_privados/` (fuera de `static/`, sin `MEDIA_URL`) y Django los entrega **solo** por vistas con login y permisos (`/mascotas/<id>/foto/`, `/clinica/examenes/<id>/archivo/` y sus equivalentes en la API). En Nginx **no debe existir** ningún `location` / `alias` / `root` que apunte a `archivos_privados/` ni a `/media/` (el archivo de ejemplo los bloquea con `return 404`). Verificación rápida: `curl -I https://codelab-catalina.duckdns.org/media/mascotas/x.png` → 404 y, sin sesión, `/mascotas/1/foto/` → redirección al login.
 

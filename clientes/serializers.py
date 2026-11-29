@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError as ErrorDjango
 from rest_framework import serializers
 from rest_framework.reverse import reverse
 
+from core.archivos import direccion_del_archivo
 from core.validadores import normalizar_rut, validar_rut
 
 from . import servicios
@@ -76,6 +77,9 @@ class MascotaSerializer(serializers.ModelSerializer):
     edad = serializers.CharField(source="edad_texto", read_only=True)
     tutor_nombre = serializers.CharField(source="tutor.nombre_completo", read_only=True)
     foto = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    # default=True a propósito: en un formulario multipart (el que envía el frontend con la foto)
+    # DRF toma un campo booleano ausente como False, y una mascota nueva quedaría inactiva.
+    activa = serializers.BooleanField(default=True)
     foto_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -86,9 +90,10 @@ class MascotaSerializer(serializers.ModelSerializer):
         ]
 
     def get_foto_url(self, mascota) -> str | None:
-        if not mascota.foto:
-            return None
-        return reverse("mascota-foto", args=[mascota.pk], request=self.context.get("request"))
+        # Con S3: dirección prefirmada de 5 minutos. En disco: la acción protegida de la API.
+        return direccion_del_archivo(
+            mascota.foto, lambda: reverse("mascota-foto", args=[mascota.pk], request=self.context.get("request"))
+        )
 
     def validate(self, datos):
         # Reutiliza las validaciones del modelo (fecha futura, microchip, nombre repetido).
