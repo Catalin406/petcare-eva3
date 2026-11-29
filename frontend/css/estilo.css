@@ -156,3 +156,11 @@ dialog::backdrop { background: rgba(74, 55, 40, 0.5); }
     .usuario { width: 100%; justify-content: space-between; }
     .contenedor { padding: 1rem 0.75rem 1.5rem; }
 }
+
+/* Antes eran estilos en línea (style="..."); aquí para poder quitar 'unsafe-inline' de la CSP */
+label.etiqueta-filtro { margin: 0; align-self: center; }
+.centrado { text-align: center; }
+.centrado-arriba { text-align: center; margin-top: 1rem; }
+.rejilla-arriba { margin-top: 1.25rem; }
+.separado-arriba { margin-top: 0.5rem; }
+.solo-lectores { position: absolute; left: -9999px; }

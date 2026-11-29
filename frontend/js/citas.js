@@ -37,7 +37,7 @@
             crear("h2", {}, formatearFechaHora(c.inicio)),
             crear("div", {}, `${c.mascota_nombre} con ${c.profesional_nombre}`),
             crear("div", { class: "subtitulo" }, c.motivo),
-            crear("p", { style: "margin-top:0.5rem" }, crear("span", { class: `etiqueta etiqueta-${c.estado.toLowerCase()}` }, c.estado_display)),
+            crear("p", { class: "separado-arriba" }, crear("span", { class: `etiqueta etiqueta-${c.estado.toLowerCase()}` }, c.estado_display)),
         );
         if (activa && puedeCancelar) {
             const cancelar = crear("button", { type: "button", class: "boton boton-peligro" }, "Cancelar cita");
