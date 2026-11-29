@@ -115,9 +115,6 @@ p { margin: 0 0 0.75rem; }
 .tarjeta-grande:hover { background: var(--suave); }
 .tarjeta-grande .icono { font-size: 2.5rem; display: block; }
 .tarjeta-grande strong { font-size: 1.4rem; display: block; }
-.ayuda { background: var(--suave); border-radius: 0.8rem; padding: 1rem 1.25rem; margin-top: 1.25rem; }
-.ayuda ol { margin: 0; padding-left: 1.3rem; }
-.ayuda li { margin-bottom: 0.3rem; }
 
 .mascota { display: flex; gap: 0.9rem; align-items: flex-start; }
 .mascota img, .sin-foto {
