@@ -40,6 +40,8 @@ const Permisos = {
     escribirMascotas: (rol) => ["ADMINISTRADOR", "RECEPCIONISTA"].includes(rol),
     pedirCitas: (rol) => ["ADMINISTRADOR", "RECEPCIONISTA", "TUTOR"].includes(rol),
     cancelarCitas: (rol) => ["ADMINISTRADOR", "RECEPCIONISTA", "TUTOR"].includes(rol),
+    eliminarCitas: (rol) => rol === "ADMINISTRADOR",       // solo el administrador borra una cita
+    editarHorarios: (rol) => rol === "ADMINISTRADOR",      // solo el administrador cambia las horas de atención
 };
 
 // ------------------------------------------------------------

@@ -6,7 +6,7 @@
 "use strict";
 
 (function () {
-    if (!requerirSesion()) return;
+    if (!requerirSesion("mascotas")) return;
     dibujarCabecera("mascotas");
 
     const rol = Sesion.rol();
@@ -28,6 +28,7 @@
     document.getElementById("subtitulo").textContent = puedeEscribir
         ? "Busca, agrega, corrige o elimina mascotas."
         : rol === "TUTOR" ? "Aquí ves a tus mascotas." : "Aquí ves a los pacientes de la clínica.";
+    if (rol === "TUTOR") document.querySelector("h1").textContent = "Mis mascotas";
     botonAgregar.hidden = !puedeEscribir;
 
     // ------------------------------------------------------------

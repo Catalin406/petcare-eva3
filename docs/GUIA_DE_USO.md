@@ -19,15 +19,26 @@ Dentro de `psql`, `\x` cambia el formato de la tabla y `\q` sale. Deja esta term
 
 ### Usuarios de demostración (los crea `python manage.py seed_data`)
 
-| Rol | Usuario | Contraseña | Qué puede hacer en la pantalla |
+| Rol | Usuario | Contraseña | Qué ve y qué puede hacer en la pantalla |
 |---|---|---|---|
-| Administrador | `admin` | `Admin#2026Pet` | Todo |
-| Recepcionista | `recepcion` | `Recep#2026Pet` | Agregar, editar y eliminar mascotas; pedir y cancelar citas |
-| Veterinaria | `dra.munoz` | `Vet#2026Pet` | Solo mirar mascotas y su agenda |
-| Veterinario | `dr.fuentes` | `Vet#2026Pet` | Solo mirar mascotas y su agenda |
-| Tutora | `carolina.rojas` | `Tutor#2026Pet` | Ver **sus** mascotas; pedir y cancelar **sus** citas |
+| Administrador | `admin` | `Admin#2026Pet` | Menú: Mascotas, Citas, Horarios. Todo, incluido eliminar citas y editar horarios |
+| Recepcionista | `recepcion` | `Recep#2026Pet` | Menú: Mascotas, Citas. Agregar y corregir mascotas; pedir y cancelar citas (ve las horas libres, no las edita) |
+| Veterinaria | `dra.munoz` | `Vet#2026Pet` | Menú: Pacientes, Mi agenda. Solo mirar |
+| Veterinario | `dr.fuentes` | `Vet#2026Pet` | Menú: Pacientes, Mi agenda. Solo mirar |
+| Tutora | `carolina.rojas` | `Tutor#2026Pet` | Menú: Mis mascotas, Mis citas. Ver **sus** mascotas; pedir y cancelar **sus** citas |
 | Tutor | `felipe.araya` | `Tutor#2026Pet` | Igual, con sus mascotas |
 | Tutora | `daniela.soto` | `Tutor#2026Pet` | Igual, con sus mascotas |
+
+### Qué ve cada rol
+
+| Rol | Pantallas del frontend | Qué puede hacer |
+|---|---|---|
+| **Administrador** | Mascotas · Citas · Horarios | Todo: agregar, corregir y eliminar mascotas; pedir, cancelar y **eliminar** citas; **editar las horas de atención** de cada veterinario |
+| **Recepcionista** | Mascotas · Citas | Agregar y corregir mascotas; pedir y cancelar citas. **Ve las horas libres** de cada veterinario al pedir la cita, pero **no puede editarlas** |
+| **Veterinario** | Pacientes · Mi agenda | Solo mirar: las mascotas y **sus** citas. Atender y escribir la ficha clínica se hace en el sistema completo |
+| **Tutor** | Mis mascotas · Mis citas | Ver **solo sus** mascotas y citas; pedir una hora y cancelarla |
+
+Cada rol ve en el menú y en el inicio **solo** sus pantallas. Si escribe a mano la dirección de otra pantalla, vuelve a `inicio.html`. Los botones que no puede usar no se muestran, y aun si alguien los forzara, **el servidor responde 403** (el backend es quien manda).
 
 ---
 
@@ -39,8 +50,8 @@ Dentro de `psql`, `\x` cambia el formato de la tabla y `\q` sale. Deja esta term
 3. *Qué decir:* «El sistema me pide usuario y contraseña. Si me equivoco, me avisa con un mensaje claro.» (Prueba una clave mala para mostrarlo.)
 
 ### Paso 2 — Conocer el inicio
-- Aparecen dos tarjetas grandes, **Mascotas** y **Citas**, y el recuadro «¿Cómo se usa?» con 3 líneas.
-- *Qué decir:* «El menú tiene solo tres opciones: Inicio, Mascotas y Citas. Arriba a la derecha está **Cerrar sesión**.»
+- Aparecen tarjetas grandes **solo con las pantallas de ese rol** (para `recepcion`: Mascotas y Citas).
+- *Qué decir:* «El menú muestra solo lo que mi rol puede usar. El nombre PetCare lleva siempre al inicio. Arriba a la derecha está **Cerrar sesión**.»
 
 ### Paso 3 — Agregar una mascota con foto
 1. Entra a **Mascotas** y pulsa **Agregar mascota**.
@@ -92,7 +103,9 @@ SELECT id, inicio, motivo, estado FROM agenda_cita ORDER BY id DESC LIMIT 3;
 
 ### Paso 9 — Cada rol ve solo lo suyo
 - Como `carolina.rojas`, en **Mascotas** se ven **solo sus 2 mascotas** (Luna y Michi) y **no** hay botones de Agregar, Editar ni Eliminar.
-- Cierra sesión e inicia como `dra.munoz`: ve mascotas y su agenda, pero no puede pedir ni cancelar citas.
+- Cierra sesión e inicia como `dra.munoz`: el menú dice **Pacientes** y **Mi agenda**; ve solo sus citas y no tiene botones para pedir ni cancelar.
+- Inicia como `admin`: aparece además **Horarios** (editar las horas de cada veterinario) y, en Citas, el botón **Eliminar cita**. `recepcion` no tiene ninguno de los dos.
+- Si como `recepcion` escribes a mano `horarios.html`, el sistema te devuelve al inicio.
 - *Qué decir:* «El menú cambia según quién eres, y además el servidor revisa el permiso en cada acción, aunque alguien intente saltarse la pantalla.»
 
 ### Paso 10 — Seguridad que se puede demostrar

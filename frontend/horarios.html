@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Horarios · PetCare</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header id="cabecera" class="cabecera"></header>
+    <main class="contenedor">
+        <div id="mensajes" aria-live="polite"></div>
+
+        <div class="encabezado">
+            <div>
+                <h1>Horarios</h1>
+                <p class="subtitulo" id="subtitulo">Las horas en que atiende cada veterinario/a, de lunes a domingo.</p>
+            </div>
+        </div>
+
+        <div class="buscador">
+            <label for="profesional" class="etiqueta-filtro">Veterinario/a:</label>
+            <select id="profesional"></select>
+        </div>
+
+        <div id="lista" class="rejilla"></div>
+        <div id="vacio" class="vacio" hidden>Este veterinario/a aún no tiene horas de atención. Agrega una abajo.</div>
+
+        <section class="tarjeta separado-arriba" aria-labelledby="titulo-nuevo">
+            <h2 id="titulo-nuevo">Agregar una franja de atención</h2>
+            <form id="formulario" novalidate>
+                <label for="dia">Día</label>
+                <select id="dia" name="dia"></select>
+
+                <label for="desde">Desde</label>
+                <input id="desde" name="desde" type="time" value="09:00" required>
+
+                <label for="hasta">Hasta</label>
+                <input id="hasta" name="hasta" type="time" value="13:00" required>
+
+                <label for="bloque">Duración de cada hora (minutos)</label>
+                <input id="bloque" name="bloque" type="number" min="5" max="240" value="30" required>
+                <div class="error-campo" data-error="hora_fin"></div>
+
+                <div class="pie-formulario">
+                    <button type="submit" class="boton boton-principal" id="boton-guardar">Guardar franja</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <footer class="pie">🐾 PetCare · Desarrollado por Catalina Quezada Sanzana · INACAP</footer>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/horarios.js"></script>
+</body>
+</html>
