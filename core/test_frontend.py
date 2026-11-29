@@ -10,12 +10,19 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 FRONTEND = Path(settings.BASE_DIR) / "frontend"
-PAGINAS = ["index.html", "inicio.html", "mascotas.html", "citas.html"]
+PAGINAS = ["index.html", "inicio.html", "mascotas.html", "citas.html", "horarios.html"]
 GATEWAY = "https://g2abjxyyz9.execute-api.us-east-1.amazonaws.com/api"
 
 
 def leer(*partes):
     return (FRONTEND.joinpath(*partes)).read_text(encoding="utf-8")
+
+
+def pantallas_por_rol():
+    """Lee PANTALLAS_POR_ROL de comun.js: {rol: [claves de pantalla]}."""
+    bloque = re.search(r"const PANTALLAS_POR_ROL = \{(.*?)\n\};", leer("js", "comun.js"), re.S).group(1)
+    return {rol: re.findall(r'clave: "(\w+)"', cuerpo)
+            for rol, cuerpo in re.findall(r"(\w+): \[(.*?)\n    \],", bloque, re.S)}
 
 
 class EstructuraTests(SimpleTestCase):
@@ -33,7 +40,7 @@ class EstructuraTests(SimpleTestCase):
             self.assertNotIn("innerHTML", texto, archivo)
         self.assertNotIn("unsafe-inline", (FRONTEND.parent / "deploy" / "nginx-frontend.conf").read_text(encoding="utf-8"))
 
-    def test_hay_exactamente_cuatro_paginas(self):
+    def test_hay_exactamente_cinco_paginas(self):
         self.assertEqual(sorted(p.name for p in FRONTEND.glob("*.html")), sorted(PAGINAS))
 
     def test_config_tiene_una_unica_constante_con_la_api_gateway(self):
@@ -49,8 +56,9 @@ class EstructuraTests(SimpleTestCase):
 
     def test_el_menu_tiene_maximo_tres_opciones_y_hay_cerrar_sesion(self):
         comun = leer("js", "comun.js")
-        opciones = re.search(r"const opciones = \[(.*?)\];", comun, re.S).group(1)
-        self.assertLessEqual(opciones.count("["), 3)
+        for rol, pantallas in pantallas_por_rol().items():
+            self.assertLessEqual(len(pantallas), 3, rol)
+        self.assertIn("pantallasDelRol(datos.rol)", comun)   # el menú sale del mapa, no de una lista fija
         self.assertIn("Cerrar sesión", comun)
         for pagina in PAGINAS[1:]:  # todas menos el ingreso
             self.assertIn('id="cabecera"', leer(pagina), pagina)
@@ -150,3 +158,52 @@ class DisenoTests(SimpleTestCase):
             etiquetados = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', html))
             ocultos = set(re.findall(r'<input[^>]*type="hidden"[^>]*\bid="([^"]+)"', html))
             self.assertEqual(ids - etiquetados - ocultos, set(), pagina)
+
+
+class RolesEnPantallaTests(SimpleTestCase):
+    """Cada rol ve SOLO sus pantallas: un único mapa en comun.js, y cada página lo respeta."""
+
+    def test_mapa_de_pantallas_por_rol(self):
+        self.assertEqual(pantallas_por_rol(), {
+            "ADMINISTRADOR": ["mascotas", "citas", "horarios"],
+            "RECEPCIONISTA": ["mascotas", "citas"],
+            "VETERINARIO": ["mascotas", "citas"],
+            "TUTOR": ["mascotas", "citas"],
+        })
+
+    def test_solo_el_administrador_ve_horarios(self):
+        for rol, pantallas in pantallas_por_rol().items():
+            self.assertEqual("horarios" in pantallas, rol == "ADMINISTRADOR", rol)
+
+    def test_el_mapa_existe_una_sola_vez(self):
+        for archivo in FRONTEND.rglob("*.js"):
+            esperado = 1 if archivo.name == "comun.js" else 0
+            self.assertEqual(archivo.read_text(encoding="utf-8").count("const PANTALLAS_POR_ROL"), esperado, archivo.name)
+
+    def test_cada_pagina_protegida_pide_su_pantalla_y_sin_permiso_va_a_inicio(self):
+        comun = leer("js", "comun.js")
+        self.assertIn('window.location.href = "inicio.html"', comun)
+        for clave in ("mascotas", "citas", "horarios"):
+            self.assertIn(f'requerirSesion("{clave}")', leer("js", f"{clave}.js"), clave)
+            self.assertIn(f'dibujarCabecera("{clave}")', leer("js", f"{clave}.js"), clave)
+            self.assertIn(f'enlace: "{clave}.html"', comun)
+
+    def test_el_inicio_dibuja_solo_las_tarjetas_del_rol(self):
+        self.assertNotIn("tarjeta-grande", leer("inicio.html"))
+        self.assertIn("pantallasDelRol(datos.rol)", leer("js", "inicio.js"))
+        self.assertIn("Tu perfil:", leer("js", "inicio.js"))
+
+    def test_botones_que_dependen_del_rol(self):
+        api, citas, horarios = leer("js", "api.js"), leer("js", "citas.js"), leer("js", "horarios.js")
+        self.assertIn('eliminarCitas: (rol) => rol === "ADMINISTRADOR"', api)
+        self.assertIn('editarHorarios: (rol) => rol === "ADMINISTRADOR"', api)
+        self.assertIn("if (puedeEliminar)", citas)
+        self.assertIn("Permisos.editarHorarios(Sesion.rol())", horarios)
+
+    def test_las_paginas_nuevas_no_tienen_estilos_ni_scripts_en_linea(self):
+        html = leer("horarios.html")
+        self.assertNotRegex(html, r"(?i)\sstyle\s*=")
+        self.assertNotIn("<style", html)
+        for guion in re.findall(r"<script([^>]*)>", html):
+            self.assertIn("src=", guion)
+        self.assertNotRegex(html, r"(?i)\son\w+\s*=")   # sin onclick="..." y similares

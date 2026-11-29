@@ -47,6 +47,7 @@ MATRIZ_API = [
     ("/api/profesionales/",   "get", {A: 200, R: 200, V: 200, T: 200}),
     ("/api/profesionales/",   "post", {A: 400, R: 403, V: 403, T: 403}),
     ("/api/disponibilidades/", "get", {A: 200, R: 200, V: 200, T: 403}),
+    ("/api/disponibilidades/", "post", {A: 400, R: 403, V: 400, T: 403}),  # recepción ve las horas, solo admin/vet las editan
     ("/api/bloqueos/",        "get", {A: 200, R: 200, V: 200, T: 403}),
     ("/api/citas/",           "get", {A: 200, R: 200, V: 200, T: 200}),
     ("/api/citas/",           "post", {A: 400, R: 400, V: 403, T: 400}),
