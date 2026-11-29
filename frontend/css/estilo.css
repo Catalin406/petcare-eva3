@@ -115,9 +115,6 @@ p { margin: 0 0 0.75rem; }
 .tarjeta-grande:hover { background: var(--suave); }
 .tarjeta-grande .icono { font-size: 2.5rem; display: block; }
 .tarjeta-grande strong { font-size: 1.4rem; display: block; }
-.ayuda { background: var(--suave); border-radius: 0.8rem; padding: 1rem 1.25rem; margin-top: 1.25rem; }
-.ayuda ol { margin: 0; padding-left: 1.3rem; }
-.ayuda li { margin-bottom: 0.3rem; }
 
 .mascota { display: flex; gap: 0.9rem; align-items: flex-start; }
 .mascota img, .sin-foto {
@@ -159,3 +156,11 @@ dialog::backdrop { background: rgba(74, 55, 40, 0.5); }
     .usuario { width: 100%; justify-content: space-between; }
     .contenedor { padding: 1rem 0.75rem 1.5rem; }
 }
+
+/* Antes eran estilos en línea (style="..."); aquí para poder quitar 'unsafe-inline' de la CSP */
+label.etiqueta-filtro { margin: 0; align-self: center; }
+.centrado { text-align: center; }
+.centrado-arriba { text-align: center; margin-top: 1rem; }
+.rejilla-arriba { margin-top: 1.25rem; }
+.separado-arriba { margin-top: 0.5rem; }
+.solo-lectores { position: absolute; left: -9999px; }
