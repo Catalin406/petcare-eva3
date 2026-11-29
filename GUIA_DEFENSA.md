@@ -96,6 +96,19 @@ La web, la API, el Django Admin y el `seed_data` usan **los mismos servicios**: 
 | Archivos privados | `core/archivos.py` (almacenamiento sin URL pública) + vistas `mascota_foto` y `examen_archivo`. |
 | `prompts_ia.md` | En la raíz del repositorio. |
 
+#### Qué ve cada rol en el frontend separado (EVA 4)
+
+| Rol | Pantallas del frontend | Qué puede hacer |
+|---|---|---|
+| **Administrador** | Mascotas · Citas · Horarios | Todo: agregar, corregir y eliminar mascotas; pedir, cancelar y **eliminar** citas; **editar las horas de atención** de cada veterinario |
+| **Recepcionista** | Mascotas · Citas | Agregar y corregir mascotas; pedir y cancelar citas. **Ve las horas libres** de cada veterinario al pedir la cita, pero **no puede editarlas** |
+| **Veterinario** | Pacientes · Mi agenda | Solo mirar: las mascotas y **sus** citas. Atender y escribir la ficha clínica se hace en el sistema completo |
+| **Tutor** | Mis mascotas · Mis citas | Ver **solo sus** mascotas y citas; pedir una hora y cancelarla |
+
+Cada rol ve en el menú y en el inicio **solo** sus pantallas. Si escribe a mano la dirección de otra pantalla, vuelve a `inicio.html`. Los botones que no puede usar no se muestran, y aun si alguien los forzara, **el servidor responde 403** (el backend es quien manda).
+
+Pruebas: `core/test_roles_frontend.py` (la API responde según el rol) y `core/test_frontend.py` (el mapa `PANTALLAS_POR_ROL` de `frontend/js/comun.js`).
+
 ### Criterio 5 — Despliegue y defensa
 
 `README.md` (ejecución local y despliegue, IP `54.152.231.63`, URL `https://codelab-catalina.duckdns.org`, credenciales de demostración), carpeta `deploy/` y este documento.
