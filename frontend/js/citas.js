@@ -41,7 +41,7 @@
         );
         if (activa && puedeCancelar) {
             const cancelar = crear("button", { type: "button", class: "boton boton-peligro" }, "Cancelar cita");
-            cancelar.addEventListener("click", () => cancelarCita(c, cancelar));
+            cancelar.addEventListener("click", () => cancelarCita(c, cancelar).catch(mostrarError));
             elemento.append(crear("div", { class: "acciones" }, cancelar));
         }
         return elemento;
@@ -67,8 +67,8 @@
         }
     }
 
-    document.getElementById("filtro-estado").addEventListener("change", () => cargar({ reiniciar: true }));
-    botonMas.addEventListener("click", () => { pagina += 1; cargar({ reiniciar: false }); });
+    document.getElementById("filtro-estado").addEventListener("change", () => cargar({ reiniciar: true }).catch(mostrarError));
+    botonMas.addEventListener("click", () => { pagina += 1; cargar({ reiniciar: false }).catch(mostrarError); });
 
     // ------------------------------------------------------------
     // CANCELAR
@@ -131,10 +131,10 @@
             mostrarError(error);
         }
     }
-    formulario.elements.profesional.addEventListener("change", cargarHorarios);
-    formulario.elements.fecha.addEventListener("change", cargarHorarios);
+    formulario.elements.profesional.addEventListener("change", () => cargarHorarios().catch(mostrarError));
+    formulario.elements.fecha.addEventListener("change", () => cargarHorarios().catch(mostrarError));
 
-    botonPedir.addEventListener("click", abrirFormulario);
+    botonPedir.addEventListener("click", () => abrirFormulario().catch(mostrarError));
     document.getElementById("boton-cancelar").addEventListener("click", () => dialogo.close());
 
     formulario.addEventListener("submit", async (evento) => {
@@ -165,5 +165,5 @@
         }
     });
 
-    cargar({ reiniciar: true });
+    cargar({ reiniciar: true }).catch(mostrarError);
 })();

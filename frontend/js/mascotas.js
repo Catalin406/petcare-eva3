@@ -44,7 +44,7 @@
         const cuerpo = crear("div", { class: "mascota" }, foto, datos);
         if (m.foto_url) {
             const img = crear("img", { alt: `Foto de ${m.nombre}`, width: 72, height: 72 });
-            cargarFoto(img, m.foto_url);
+            cargarFoto(img, m.foto_url).catch(mostrarError);
             img.addEventListener("load", () => foto.replaceWith(img));
         }
 
@@ -52,8 +52,8 @@
         if (puedeEscribir) {
             const editar = crear("button", { type: "button", class: "boton boton-claro" }, "Editar");
             const eliminar = crear("button", { type: "button", class: "boton boton-peligro" }, "Eliminar");
-            editar.addEventListener("click", () => abrirFormulario(m));
-            eliminar.addEventListener("click", () => eliminarMascota(m, eliminar));
+            editar.addEventListener("click", () => abrirFormulario(m).catch(mostrarError));
+            eliminar.addEventListener("click", () => eliminarMascota(m, eliminar).catch(mostrarError));
             tarjetaMascota.append(crear("div", { class: "acciones" }, editar, eliminar));
         }
         return tarjetaMascota;
@@ -88,9 +88,9 @@
     document.getElementById("buscador").addEventListener("submit", (evento) => {
         evento.preventDefault();
         busqueda = document.getElementById("texto-busqueda").value.trim();
-        cargar({ reiniciar: true });
+        cargar({ reiniciar: true }).catch(mostrarError);
     });
-    botonMas.addEventListener("click", () => { pagina += 1; cargar({ reiniciar: false }); });
+    botonMas.addEventListener("click", () => { pagina += 1; cargar({ reiniciar: false }).catch(mostrarError); });
 
     // ------------------------------------------------------------
     // AGREGAR / EDITAR
@@ -119,7 +119,7 @@
         dialogo.showModal();
     }
 
-    botonAgregar.addEventListener("click", () => abrirFormulario(null));
+    botonAgregar.addEventListener("click", () => abrirFormulario(null).catch(mostrarError));
     document.getElementById("boton-cancelar").addEventListener("click", () => dialogo.close());
 
     formulario.addEventListener("submit", async (evento) => {
@@ -161,5 +161,5 @@
         }
     }
 
-    cargar({ reiniciar: true });
+    cargar({ reiniciar: true }).catch(mostrarError);
 })();
