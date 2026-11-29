@@ -6,12 +6,13 @@
 "use strict";
 
 (function () {
-    if (!requerirSesion()) return;
+    if (!requerirSesion("citas")) return;
     dibujarCabecera("citas");
 
     const rol = Sesion.rol();
     const puedePedir = Permisos.pedirCitas(rol);
     const puedeCancelar = Permisos.cancelarCitas(rol);
+    const puedeEliminar = Permisos.eliminarCitas(rol);        // solo el administrador
 
     const lista = document.getElementById("lista");
     const vacio = document.getElementById("vacio");
@@ -24,6 +25,8 @@
     let pagina = 1;
     let horarios = [];     // bloques libres del veterinario y fecha elegidos
 
+    if (rol === "TUTOR") document.querySelector("h1").textContent = "Mis citas";
+    if (rol === "VETERINARIO") document.querySelector("h1").textContent = "Mi agenda";
     document.getElementById("subtitulo").textContent = rol === "TUTOR" ? "Aquí ves las citas de tus mascotas."
         : rol === "VETERINARIO" ? "Esta es tu agenda." : "Revisa, pide o cancela citas.";
     botonPedir.hidden = !puedePedir;
@@ -39,11 +42,18 @@
             crear("div", { class: "subtitulo" }, c.motivo),
             crear("p", { class: "separado-arriba" }, crear("span", { class: `etiqueta etiqueta-${c.estado.toLowerCase()}` }, c.estado_display)),
         );
+        const acciones = crear("div", { class: "acciones" });
         if (activa && puedeCancelar) {
             const cancelar = crear("button", { type: "button", class: "boton boton-peligro" }, "Cancelar cita");
             cancelar.addEventListener("click", () => cancelarCita(c, cancelar).catch(mostrarError));
-            elemento.append(crear("div", { class: "acciones" }, cancelar));
+            acciones.append(cancelar);
         }
+        if (puedeEliminar) {
+            const eliminar = crear("button", { type: "button", class: "boton boton-claro" }, "Eliminar cita");
+            eliminar.addEventListener("click", () => eliminarCita(c, eliminar).catch(mostrarError));
+            acciones.append(eliminar);
+        }
+        if (acciones.children.length) elemento.append(acciones);
         return elemento;
     }
 
@@ -78,6 +88,20 @@
         try {
             await conBotonOcupado(boton, () => llamar(`/citas/${c.id}/cancelar/`, { metodo: "POST" }));
             mostrarExito("Se guardó correctamente. La cita quedó cancelada.");
+            await cargar({ reiniciar: true });
+        } catch (error) {
+            mostrarError(error);
+        }
+    }
+
+    // ------------------------------------------------------------
+    // ELIMINAR (solo administrador; el servidor lo vuelve a comprobar)
+    // ------------------------------------------------------------
+    async function eliminarCita(c, boton) {
+        if (!window.confirm(`¿Eliminar la cita de ${c.mascota_nombre} del ${formatearFechaHora(c.inicio)}? Esto no se puede deshacer.`)) return;
+        try {
+            await conBotonOcupado(boton, () => llamar(`/citas/${c.id}/`, { metodo: "DELETE" }));
+            mostrarExito("Se guardó correctamente. La cita fue eliminada.");
             await cargar({ reiniciar: true });
         } catch (error) {
             mostrarError(error);

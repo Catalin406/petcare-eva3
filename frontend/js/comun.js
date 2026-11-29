@@ -21,10 +21,44 @@ function crear(etiqueta, atributos = {}, ...hijos) {
     return nodo;
 }
 
-// Si no hay sesión, vuelve a la pantalla de ingreso.
-function requerirSesion() {
+// ------------------------------------------------------------
+// PANTALLAS_POR_ROL: el ÚNICO lugar que dice qué pantallas ve cada rol.
+// De aquí salen el menú, las tarjetas del inicio y la protección de cada página.
+// El servidor sigue siendo quien manda: esto solo evita mostrar lo que no se puede usar.
+// ------------------------------------------------------------
+const PANTALLAS_POR_ROL = {
+    ADMINISTRADOR: [
+        { clave: "mascotas", texto: "Mascotas", enlace: "mascotas.html", icono: "🐶", ayuda: "Ver, buscar, agregar y corregir" },
+        { clave: "citas", texto: "Citas", enlace: "citas.html", icono: "📅", ayuda: "Ver, pedir, cancelar y eliminar" },
+        { clave: "horarios", texto: "Horarios", enlace: "horarios.html", icono: "🕒", ayuda: "Horas de atención de cada veterinario" },
+    ],
+    RECEPCIONISTA: [
+        { clave: "mascotas", texto: "Mascotas", enlace: "mascotas.html", icono: "🐶", ayuda: "Ver, buscar, agregar y corregir" },
+        { clave: "citas", texto: "Citas", enlace: "citas.html", icono: "📅", ayuda: "Ver, pedir y cancelar (con las horas libres)" },
+    ],
+    VETERINARIO: [
+        { clave: "mascotas", texto: "Pacientes", enlace: "mascotas.html", icono: "🐶", ayuda: "Ver y buscar las mascotas" },
+        { clave: "citas", texto: "Mi agenda", enlace: "citas.html", icono: "📅", ayuda: "Ver tus citas" },
+    ],
+    TUTOR: [
+        { clave: "mascotas", texto: "Mis mascotas", enlace: "mascotas.html", icono: "🐶", ayuda: "Ver a tus mascotas" },
+        { clave: "citas", texto: "Mis citas", enlace: "citas.html", icono: "📅", ayuda: "Ver y pedir una hora" },
+    ],
+};
+
+function pantallasDelRol(rol) {
+    return PANTALLAS_POR_ROL[rol] || [];
+}
+
+// Protege la página: sin sesión vuelve al ingreso; con sesión pero sin permiso para esta pantalla, vuelve a inicio.
+// "clave" es la pantalla de la página ("mascotas", "citas", "horarios"); inicio no lleva clave.
+function requerirSesion(clave) {
     if (!Sesion.token()) {
         window.location.href = "index.html";
+        return false;
+    }
+    if (clave && !pantallasDelRol(Sesion.rol()).some((p) => p.clave === clave)) {
+        window.location.href = "inicio.html";
         return false;
     }
     return true;
@@ -35,16 +69,14 @@ function cerrarSesion() {
     window.location.href = "index.html";
 }
 
-// Cabecera: nombre del sistema, menú (máximo 3 opciones) y botón "Cerrar sesión".
+// Cabecera: nombre del sistema (lleva a inicio), menú con SOLO las pantallas del rol (máximo 3) y "Cerrar sesión".
 function dibujarCabecera(paginaActual) {
     const contenedor = document.getElementById("cabecera");
     if (!contenedor) return;
     const datos = Sesion.datos() || { nombre: "", rol: "" };
-    const opciones = [["inicio", "Inicio", "inicio.html"], ["mascotas", "Mascotas", "mascotas.html"], ["citas", "Citas", "citas.html"]];
-
     const menu = crear("nav", { "aria-label": "Menú principal", class: "menu" },
-        opciones.map(([clave, texto, enlace]) =>
-            crear("a", { href: enlace, class: clave === paginaActual ? "activo" : "", "aria-current": clave === paginaActual ? "page" : false }, texto)));
+        pantallasDelRol(datos.rol).map((p) =>
+            crear("a", { href: p.enlace, class: p.clave === paginaActual ? "activo" : "", "aria-current": p.clave === paginaActual ? "page" : false }, p.texto)));
     const boton = crear("button", { type: "button", class: "boton boton-claro" }, "Cerrar sesión");
     boton.addEventListener("click", cerrarSesion);
 
